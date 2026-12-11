@@ -2,12 +2,14 @@ std = "luajit"
 
 globals = {
 	"modernchat",
+
+	-- Luanti
+	"core",
+	"minetest",
 }
 
 read_globals = {
 	-- Luanti
-	"core",
-	"minetest",
 	"vector",
 	"dump",
 	"dump2",

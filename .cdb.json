@@ -1,0 +1,10 @@
+{
+	"$schema": "https://content.luanti.org/api/cdb_schema/",
+	"type": "MOD",
+	"title": "Modern Chat",
+	"short_description": "A modern chat mod for Luanti.",
+	"issue_tracker": "https://github.com/sheriff-unit-3/modernchat/issues",
+	"dev_state": "WIP",
+	"licenses": ["LGPL-3.0-or-later"],
+	"tags": ["chat", "hud", "multiplayer"]
+}

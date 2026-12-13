@@ -126,17 +126,32 @@ function modernchat.refresh_player(player)
 	local label = build_label(player)
 	local s = bg_size(settings, label)
 	local text_color = modernchat.hex_to_int(settings.text_color)
+	local corner = modernchat.CORNER_BY_ID[settings.corner]
+		or modernchat.CORNER_BY_ID[modernchat.DEFAULT_SETTINGS.corner]
+	local pos = {x = corner.pos.x, y = corner.pos.y}
+	local align = {x = corner.align.x, y = corner.align.y}
+	local bg_offset = {
+		x = align.x * settings.offset_x,
+		y = align.y * settings.offset_y,
+	}
+	local text_offset = {
+		x = bg_offset.x + align.x * PADDING.x,
+		y = bg_offset.y + align.y * PADDING.y,
+	}
 
 	local tid = text_huds[name]
 	if not tid then
 		tid = player:hud_add({
-			type = "text", position = {x = 0, y = 1}, z_index = 3,
-			offset = {x = 10 + PADDING.x, y = -10 - PADDING.y},
-			alignment = {x = 1, y = -1}, text = label,
+			type = "text", position = pos, z_index = 3,
+			offset = text_offset,
+			alignment = align, text = label,
 			number = text_color, size = {x = scale, y = 0}, style = 0,
 		})
 		text_huds[name] = tid
 	else
+		player:hud_change(tid, "position", pos)
+		player:hud_change(tid, "alignment", align)
+		player:hud_change(tid, "offset", text_offset)
 		player:hud_change(tid, "text", label)
 		player:hud_change(tid, "number", text_color)
 		player:hud_change(tid, "size", {x = scale, y = 0})
@@ -146,14 +161,16 @@ function modernchat.refresh_player(player)
 	local bg_tex = "[fill:" .. s.w .. "x" .. s.h .. ":" .. settings.bg_color
 	if not bid then
 		bid = player:hud_add({
-			type = "image", position = {x = 0, y = 1}, z_index = 0,
-			offset = {x = 10, y = -10}, alignment = {x = 1, y = -1},
+			type = "image", position = pos, z_index = 0,
+			offset = bg_offset, alignment = align,
 			text = bg_tex, scale = {x = 1, y = 1},
 		})
 		bg_huds[name] = bid
 	else
+		player:hud_change(bid, "position", pos)
+		player:hud_change(bid, "alignment", align)
+		player:hud_change(bid, "offset", bg_offset)
 		player:hud_change(bid, "text", bg_tex)
-		player:hud_change(bid, "offset", {x = 10, y = -10})
 	end
 end
 

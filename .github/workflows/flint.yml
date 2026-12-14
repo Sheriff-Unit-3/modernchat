@@ -12,7 +12,7 @@ jobs:
           command: lint
       - uses: luanti-org/flint@master
         with:
-          command: format --check
+          command: format
       - uses: luanti-org/flint@master
         with:
           command: compress

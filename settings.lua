@@ -1,8 +1,8 @@
 local CORNERS = {
-	{id = "bottom_left", label = "Bottom left", pos = {x = 0, y = 1}, align = {x = 1, y = -1}},
-	{id = "top_left", label = "Top left", pos = {x = 0, y = 0}, align = {x = 1, y = 1}},
-	{id = "bottom_right", label = "Bottom right", pos = {x = 1, y = 1}, align = {x = -1, y = -1}},
-	{id = "top_right", label = "Top right", pos = {x = 1, y = 0}, align = {x = -1, y = 1}},
+	{ id = "bottom_left", label = "Bottom left", pos = { x = 0, y = 1 }, align = { x = 1, y = -1 } },
+	{ id = "top_left", label = "Top left", pos = { x = 0, y = 0 }, align = { x = 1, y = 1 } },
+	{ id = "bottom_right", label = "Bottom right", pos = { x = 1, y = 1 }, align = { x = -1, y = -1 } },
+	{ id = "top_right", label = "Top right", pos = { x = 1, y = 0 }, align = { x = -1, y = 1 } },
 }
 
 local CORNER_BY_ID = {}
@@ -26,11 +26,11 @@ local DEFAULT_SETTINGS = {
 
 -- Number bounds {min, max, whole}; tiny or fractional wrap widths stall word wrapping
 local LIMITS = {
-	max_messages = {1, 50, true},
-	wrap_width = {25, 200, true},
-	font_scale = {0.5, 3, false},
-	offset_x = {-1000, 1000, true},
-	offset_y = {-1000, 1000, true},
+	max_messages = { 1, 50, true },
+	wrap_width = { 25, 200, true },
+	font_scale = { 0.5, 3, false },
+	offset_x = { -1000, 1000, true },
+	offset_y = { -1000, 1000, true },
 }
 
 local COLOR_SETTINGS = {
@@ -48,8 +48,13 @@ local cache = {}
 local function check_number(key, label, n)
 	local limit = LIMITS[key]
 	if type(n) ~= "number" or n ~= n or n < limit[1] or n > limit[2] or (limit[3] and n % 1 ~= 0) then
-		return nil, ("%s must be a %s from %s to %s."):format(label, limit[3] and "whole number" or "number",
-			limit[1], limit[2])
+		return nil,
+			("%s must be a %s from %s to %s."):format(
+				label,
+				limit[3] and "whole number" or "number",
+				limit[1],
+				limit[2]
+			)
 	end
 	return n
 end

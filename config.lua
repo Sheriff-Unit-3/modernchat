@@ -12,25 +12,25 @@ local TABS = {
 	{
 		title = "Appearance",
 		fields = {
-			{key = "bg_color", label = "Background color", color = true},
-			{key = "text_color", label = "Text color", color = true},
-			{key = "user_color", label = "Username color", color = true},
-			{key = "font_scale", label = "Font scale"},
+			{ key = "bg_color", label = "Background color", color = true },
+			{ key = "text_color", label = "Text color", color = true },
+			{ key = "user_color", label = "Username color", color = true },
+			{ key = "font_scale", label = "Font scale" },
 		},
 	},
 	{
 		title = "Behavior",
 		fields = {
-			{key = "max_messages", label = "Max messages"},
-			{key = "wrap_width", label = "Wrap width"},
+			{ key = "max_messages", label = "Max messages" },
+			{ key = "wrap_width", label = "Wrap width" },
 		},
 	},
 	{
 		title = "Position",
 		fields = {
-			{key = "corner", label = "Corner", choices = modernchat.CORNERS},
-			{key = "offset_x", label = "Horizontal offset (px)"},
-			{key = "offset_y", label = "Vertical offset (px)"},
+			{ key = "corner", label = "Corner", choices = modernchat.CORNERS },
+			{ key = "offset_x", label = "Horizontal offset (px)" },
+			{ key = "offset_y", label = "Vertical offset (px)" },
 		},
 	},
 }
@@ -85,13 +85,17 @@ local function build_config_formspec(state, settings, status_text, status_color)
 				end
 			end
 			fs[#fs + 1] = ("dropdown[4.9,%g;5.0,%g;%s;%s;%d;true]"):format(
-				y, FIELD_H, spec.key, table.concat(labels, ","), selected)
+				y,
+				FIELD_H,
+				spec.key,
+				table.concat(labels, ","),
+				selected
+			)
 		else
 			fs[#fs + 1] = ("field[4.9,%g;5.0,%g;%s;;%s]"):format(y, FIELD_H, spec.key, esc(val))
 			fs[#fs + 1] = ("field_close_on_enter[%s;false]"):format(spec.key)
 			if spec.color then
-				local swatch = modernchat.check_hex_color(spec.label, val, spec.key == "bg_color")
-					or settings[spec.key]
+				local swatch = modernchat.check_hex_color(spec.label, val, spec.key == "bg_color") or settings[spec.key]
 				fs[#fs + 1] = ("box[10.1,%g;0.9,%g;%s]"):format(y, FIELD_H, esc(swatch))
 			end
 		end
@@ -110,7 +114,7 @@ local function show_config_gui(name, status_text, status_color)
 	local settings = modernchat.get_settings(name)
 	local state = open_state[name]
 	if not state then
-		state = {tab = 1, draft = make_draft(settings)}
+		state = { tab = 1, draft = make_draft(settings) }
 		open_state[name] = state
 	end
 	local fs = build_config_formspec(state, settings, status_text, status_color)
@@ -149,7 +153,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	local settings = modernchat.get_settings(name)
 	local state = open_state[name]
 	if not state then
-		state = {tab = 1, draft = make_draft(settings)}
+		state = { tab = 1, draft = make_draft(settings) }
 		open_state[name] = state
 	end
 	capture_tab_fields(state, fields)
@@ -208,12 +212,12 @@ core.register_chatcommand("config", {
 		local settings = modernchat.get_settings(name)
 		param = param:trim()
 		if param == "" then
-			open_state[name] = {tab = 1, draft = make_draft(settings)}
+			open_state[name] = { tab = 1, draft = make_draft(settings) }
 			show_config_gui(name)
 			return true
 		end
 		if param == "list" then
-			local lines = {"Chat settings:"}
+			local lines = { "Chat settings:" }
 			for _, spec in ipairs(ALL_FIELDS) do
 				lines[#lines + 1] = "  " .. spec.key .. " = " .. tostring(settings[spec.key])
 			end

@@ -3,7 +3,7 @@ local CHAT_TIMEOUT = 30
 
 local CHAR_WIDTH = 9
 local LINE_HEIGHT = 20
-local PADDING = {x = 8, y = 6}
+local PADDING = { x = 8, y = 6 }
 
 local messages = {}
 local text_huds = {}
@@ -60,8 +60,10 @@ local function format_message(entry, settings)
 	end
 	local lines = wrap_text(entry.name .. ": " .. text, settings.wrap_width)
 	if lines[1]:sub(1, #entry.name) == entry.name then
-		lines[1] = core.get_color_escape_sequence(settings.user_color) .. entry.name
-			.. core.get_color_escape_sequence(settings.text_color) .. lines[1]:sub(#entry.name + 1)
+		lines[1] = core.get_color_escape_sequence(settings.user_color)
+			.. entry.name
+			.. core.get_color_escape_sequence(settings.text_color)
+			.. lines[1]:sub(#entry.name + 1)
 	end
 	return lines
 end
@@ -128,8 +130,8 @@ function modernchat.refresh_player(player)
 	local text_color = modernchat.hex_to_int(settings.text_color)
 	local corner = modernchat.CORNER_BY_ID[settings.corner]
 		or modernchat.CORNER_BY_ID[modernchat.DEFAULT_SETTINGS.corner]
-	local pos = {x = corner.pos.x, y = corner.pos.y}
-	local align = {x = corner.align.x, y = corner.align.y}
+	local pos = { x = corner.pos.x, y = corner.pos.y }
+	local align = { x = corner.align.x, y = corner.align.y }
 	local bg_offset = {
 		x = align.x * settings.offset_x,
 		y = align.y * settings.offset_y,
@@ -142,10 +144,15 @@ function modernchat.refresh_player(player)
 	local tid = text_huds[name]
 	if not tid then
 		tid = player:hud_add({
-			type = "text", position = pos, z_index = 3,
+			type = "text",
+			position = pos,
+			z_index = 3,
 			offset = text_offset,
-			alignment = align, text = label,
-			number = text_color, size = {x = scale, y = 0}, style = 0,
+			alignment = align,
+			text = label,
+			number = text_color,
+			size = { x = scale, y = 0 },
+			style = 0,
 		})
 		text_huds[name] = tid
 	else
@@ -154,16 +161,20 @@ function modernchat.refresh_player(player)
 		player:hud_change(tid, "offset", text_offset)
 		player:hud_change(tid, "text", label)
 		player:hud_change(tid, "number", text_color)
-		player:hud_change(tid, "size", {x = scale, y = 0})
+		player:hud_change(tid, "size", { x = scale, y = 0 })
 	end
 
 	local bid = bg_huds[name]
 	local bg_tex = "[fill:" .. s.w .. "x" .. s.h .. ":" .. settings.bg_color
 	if not bid then
 		bid = player:hud_add({
-			type = "image", position = pos, z_index = 0,
-			offset = bg_offset, alignment = align,
-			text = bg_tex, scale = {x = 1, y = 1},
+			type = "image",
+			position = pos,
+			z_index = 0,
+			offset = bg_offset,
+			alignment = align,
+			text = bg_tex,
+			scale = { x = 1, y = 1 },
 		})
 		bg_huds[name] = bid
 	else
@@ -190,7 +201,7 @@ local function show_recent(player)
 end
 
 local function add_message(name, message, to)
-	messages[#messages + 1] = {name = name or "", text = message or "", to = to}
+	messages[#messages + 1] = { name = name or "", text = message or "", to = to }
 	while #messages > MAX_HISTORY do
 		table.remove(messages, 1)
 	end
@@ -229,7 +240,7 @@ core.register_on_chat_message(function(name, message)
 end)
 
 core.register_on_joinplayer(function(player)
-	player:hud_set_flags({chat = false})
+	player:hud_set_flags({ chat = false })
 	modernchat.refresh_player(player)
 end)
 

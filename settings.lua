@@ -45,6 +45,11 @@ modernchat.DEFAULT_SETTINGS = DEFAULT_SETTINGS
 
 local cache = {}
 
+--- Checks if a number is within limits
+--- @param key string
+--- @param label string
+--- @param n number
+--- @return number|nil n, string|nil error
 local function check_number(key, label, n)
 	local limit = LIMITS[key]
 	if type(n) ~= "number" or n ~= n or n < limit[1] or n > limit[2] or (limit[3] and n % 1 ~= 0) then
@@ -59,6 +64,11 @@ local function check_number(key, label, n)
 	return n
 end
 
+--- Ensure a setting is valid
+--- @param key string The key to validate
+--- @param label string The setting's label
+--- @param raw any The setting
+--- @return any|nil result, string|nil error
 function modernchat.validate_setting(key, label, raw)
 	local default = DEFAULT_SETTINGS[key]
 	if default == nil then
@@ -84,11 +94,17 @@ function modernchat.validate_setting(key, label, raw)
 end
 
 -- TODO: load persisted settings for player_name
+--- Retrieve settings from storage
+--- @param player_name string A player's name
+--- @return table settings The player's stored settings
 local function read_settings(player_name)
 	local _ = player_name
 	return {}
 end
 
+--- Grab a player's current settings
+--- @param player_name string A player's name
+--- @return table settings The player's saved settings
 function modernchat.get_settings(player_name)
 	if not cache[player_name] then
 		local stored = read_settings(player_name)
@@ -119,6 +135,10 @@ function modernchat.save_settings(player_name)
 	local _ = cache[player_name]
 end
 
+--- Resets a player's settings to defaults
+--- @param player_name string Name of a player
+--- @param keys table An array of keys to reset
+--- @return table settings The current settings for the player
 function modernchat.reset_settings(player_name, keys)
 	local settings = modernchat.get_settings(player_name)
 	if keys then
@@ -136,6 +156,8 @@ function modernchat.reset_settings(player_name, keys)
 	return settings
 end
 
+--- Removes the player's settings completely
+--- @param player_name string Name of a player
 function modernchat.forget_settings(player_name)
 	cache[player_name] = nil
 end

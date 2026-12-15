@@ -1,4 +1,6 @@
-local FORMNAME = "modernchat:config"
+local mod = modernchat
+
+local FORMNAME = "modernchat.config"
 local FORM_W, FORM_H = 11.5, 6.65
 local TAB_H = 0.85
 local CONTENT_Y = 0.5
@@ -28,7 +30,7 @@ local TABS = {
 	{
 		title = "Position",
 		fields = {
-			{ key = "corner", label = "Corner", choices = modernchat.CORNERS },
+			{ key = "corner", label = "Corner", choices = mod.CORNERS },
 			{ key = "offset_x", label = "Horizontal offset (px)" },
 			{ key = "offset_y", label = "Vertical offset (px)" },
 		},
@@ -95,7 +97,7 @@ local function build_config_formspec(state, settings, status_text, status_color)
 			fs[#fs + 1] = ("field[4.9,%g;5.0,%g;%s;;%s]"):format(y, FIELD_H, spec.key, esc(val))
 			fs[#fs + 1] = ("field_close_on_enter[%s;false]"):format(spec.key)
 			if spec.color then
-				local swatch = modernchat.check_hex_color(spec.label, val, spec.key == "bg_color") or settings[spec.key]
+				local swatch = mod.check_hex_color(spec.label, val, spec.key == "bg_color") or settings[spec.key]
 				fs[#fs + 1] = ("box[10.1,%g;0.9,%g;%s]"):format(y, FIELD_H, esc(swatch))
 			end
 		end
@@ -111,7 +113,7 @@ local function build_config_formspec(state, settings, status_text, status_color)
 end
 
 local function show_config_gui(name, status_text, status_color)
-	local settings = modernchat.get_settings(name)
+	local settings = mod.get_settings(name)
 	local state = open_state[name]
 	if not state then
 		state = { tab = 1, draft = make_draft(settings) }
@@ -150,7 +152,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		open_state[name] = nil
 		return true
 	end
-	local settings = modernchat.get_settings(name)
+	local settings = mod.get_settings(name)
 	local state = open_state[name]
 	if not state then
 		state = { tab = 1, draft = make_draft(settings) }
@@ -167,8 +169,8 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	end
 	if fields.reset then
 		local tab = TABS[state.tab]
-		modernchat.reset_settings(name, tab.keys)
-		modernchat.refresh_player(player)
+		mod.reset_settings(name, tab.keys)
+		mod.refresh_player(player)
 		for _, k in ipairs(tab.keys) do
 			state.draft[k] = tostring(settings[k])
 		end
@@ -180,7 +182,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		for tab_idx, tab in ipairs(TABS) do
 			for _, spec in ipairs(tab.fields) do
 				local raw = (state.draft[spec.key] or ""):trim()
-				local val, problem = modernchat.validate_setting(spec.key, spec.label, raw)
+				local val, problem = mod.validate_setting(spec.key, spec.label, raw)
 				if val == nil then
 					state.tab = tab_idx
 					show_config_gui(name, problem, COLOR_ERR)
@@ -192,8 +194,8 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		for k, v in pairs(updated) do
 			settings[k] = v
 		end
-		modernchat.save_settings(name)
-		modernchat.refresh_player(player)
+		mod.save_settings(name)
+		mod.refresh_player(player)
 		state.draft = make_draft(settings)
 		show_config_gui(name, "Saved.", COLOR_OK)
 		return true
@@ -209,7 +211,7 @@ core.register_chatcommand("config", {
 	params = "[<key> <value> | list]",
 	description = "Open chat settings GUI, or view/change settings from chat",
 	func = function(name, param)
-		local settings = modernchat.get_settings(name)
+		local settings = mod.get_settings(name)
 		param = param:trim()
 		if param == "" then
 			open_state[name] = { tab = 1, draft = make_draft(settings) }
@@ -227,21 +229,21 @@ core.register_chatcommand("config", {
 		local key, value = param:match("^(%S+)%s*(.*)$")
 		key = key:lower()
 		value = value:trim()
-		if modernchat.DEFAULT_SETTINGS[key] == nil then
+		if mod.DEFAULT_SETTINGS[key] == nil then
 			return false, "Unknown setting '" .. key .. "'. Try: " .. table.concat(FIELD_KEYS, ", ")
 		end
 		if value == "" then
 			return false, "Usage: /config " .. key .. " <value>"
 		end
-		local val, problem = modernchat.validate_setting(key, key, value)
+		local val, problem = mod.validate_setting(key, key, value)
 		if val == nil then
 			return false, problem
 		end
 		settings[key] = val
-		modernchat.save_settings(name)
+		mod.save_settings(name)
 		local player = core.get_player_by_name(name)
 		if player then
-			modernchat.refresh_player(player)
+			mod.refresh_player(player)
 		end
 		return true, "Chat setting " .. key .. " set to " .. tostring(settings[key])
 	end,

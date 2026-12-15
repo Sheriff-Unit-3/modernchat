@@ -1,5 +1,7 @@
+local mod = modernchat
+
 -- Validate a #rrggbb (or #rrggbbaa when allow_alpha is true) hex color string
-function modernchat.check_hex_color(label, value, allow_alpha)
+function mod.check_hex_color(label, value, allow_alpha)
 	if type(value) == "string" then
 		if value:match("^#%x%x%x%x%x%x$") or (allow_alpha and value:match("^#%x%x%x%x%x%x%x%x$")) then
 			return value
@@ -10,7 +12,7 @@ function modernchat.check_hex_color(label, value, allow_alpha)
 end
 
 -- Convert #rrggbb (or #rrggbbaa, ignoring alpha) to a 24-bit RGB integer for HUD text
-function modernchat.hex_to_int(hex)
+function mod.hex_to_int(hex)
 	if type(hex) ~= "string" then
 		return 0xFFFFFF
 	end

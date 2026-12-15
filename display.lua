@@ -1,3 +1,5 @@
+local mod = modernchat
+
 local MAX_HISTORY = 100
 local CHAT_TIMEOUT = 30
 
@@ -42,7 +44,7 @@ local function wrap_paragraph(text, width)
 end
 
 local function wrap_text(text, width)
-	width = width or modernchat.DEFAULT_SETTINGS.wrap_width
+	width = width or mod.DEFAULT_SETTINGS.wrap_width
 	local lines = {}
 	for paragraph in (text .. "\n"):gmatch("(.-)\n") do
 		for _, line in ipairs(wrap_paragraph(paragraph, width)) do
@@ -70,7 +72,7 @@ end
 
 local function build_label(player)
 	local name = player:get_player_name()
-	local settings = modernchat.get_settings(name)
+	local settings = mod.get_settings(name)
 	local shown = {}
 	for i = #messages, 1, -1 do
 		if #shown >= settings.max_messages then
@@ -91,7 +93,7 @@ local function build_label(player)
 end
 
 local function bg_size(settings, label)
-	local scale = settings.font_scale or modernchat.DEFAULT_SETTINGS.font_scale
+	local scale = settings.font_scale or mod.DEFAULT_SETTINGS.font_scale
 	local longest, lines = 0, 0
 	for line in (core.strip_colors(label) .. "\n"):gmatch("(.-)\n") do
 		longest = math.max(longest, #line)
@@ -117,19 +119,18 @@ local function hide_player(player)
 	end
 end
 
-function modernchat.refresh_player(player)
+function mod.refresh_player(player)
 	local name = player:get_player_name()
 	if not visible[name] then
 		hide_player(player)
 		return
 	end
-	local settings = modernchat.get_settings(name)
-	local scale = settings.font_scale or modernchat.DEFAULT_SETTINGS.font_scale
+	local settings = mod.get_settings(name)
+	local scale = settings.font_scale or mod.DEFAULT_SETTINGS.font_scale
 	local label = build_label(player)
 	local s = bg_size(settings, label)
-	local text_color = modernchat.hex_to_int(settings.text_color)
-	local corner = modernchat.CORNER_BY_ID[settings.corner]
-		or modernchat.CORNER_BY_ID[modernchat.DEFAULT_SETTINGS.corner]
+	local text_color = mod.hex_to_int(settings.text_color)
+	local corner = mod.CORNER_BY_ID[settings.corner] or mod.CORNER_BY_ID[mod.DEFAULT_SETTINGS.corner]
 	local pos = { x = corner.pos.x, y = corner.pos.y }
 	local align = { x = corner.align.x, y = corner.align.y }
 	local bg_offset = {
@@ -190,12 +191,12 @@ local function show_recent(player)
 	visible[name] = true
 	hide_gen[name] = (hide_gen[name] or 0) + 1
 	local gen = hide_gen[name]
-	modernchat.refresh_player(player)
+	mod.refresh_player(player)
 	core.after(CHAT_TIMEOUT, function()
 		local p = core.get_player_by_name(name)
 		if p and hide_gen[name] == gen then
 			visible[name] = nil
-			modernchat.refresh_player(p)
+			mod.refresh_player(p)
 		end
 	end)
 end
@@ -241,20 +242,20 @@ end)
 
 core.register_on_joinplayer(function(player)
 	player:hud_set_flags({ chat = false })
-	modernchat.refresh_player(player)
+	mod.refresh_player(player)
 end)
 
 core.register_on_leaveplayer(function(player)
 	local name = player:get_player_name()
 	hide_player(player)
 	visible[name], hide_gen[name] = nil, nil
-	modernchat.forget_settings(name)
+	mod.forget_settings(name)
 end)
 
-function modernchat.send(name, text)
+function mod.send(name, text)
 	add_message(name, text)
 end
 
-function modernchat.send_all(text)
+function mod.send_all(text)
 	add_message("", text)
 end

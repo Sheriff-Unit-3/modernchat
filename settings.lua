@@ -1,3 +1,5 @@
+local mod = modernchat
+
 local CORNERS = {
 	{ id = "bottom_left", label = "Bottom left", pos = { x = 0, y = 1 }, align = { x = 1, y = -1 } },
 	{ id = "top_left", label = "Top left", pos = { x = 0, y = 0 }, align = { x = 1, y = 1 } },
@@ -39,9 +41,9 @@ local COLOR_SETTINGS = {
 	user_color = false,
 }
 
-modernchat.CORNERS = CORNERS
-modernchat.CORNER_BY_ID = CORNER_BY_ID
-modernchat.DEFAULT_SETTINGS = DEFAULT_SETTINGS
+mod.CORNERS = CORNERS
+mod.CORNER_BY_ID = CORNER_BY_ID
+mod.DEFAULT_SETTINGS = DEFAULT_SETTINGS
 
 local cache = {}
 
@@ -59,7 +61,7 @@ local function check_number(key, label, n)
 	return n
 end
 
-function modernchat.validate_setting(key, label, raw)
+function mod.validate_setting(key, label, raw)
 	local default = DEFAULT_SETTINGS[key]
 	if default == nil then
 		return nil, "Unknown setting '" .. tostring(key) .. "'."
@@ -68,7 +70,7 @@ function modernchat.validate_setting(key, label, raw)
 		return check_number(key, label, tonumber(raw))
 	end
 	if COLOR_SETTINGS[key] ~= nil then
-		return modernchat.check_hex_color(label, raw, COLOR_SETTINGS[key])
+		return mod.check_hex_color(label, raw, COLOR_SETTINGS[key])
 	end
 	if key == "corner" then
 		local id = type(raw) == "string" and raw:lower() or ""
@@ -89,7 +91,7 @@ local function read_settings(player_name)
 	return {}
 end
 
-function modernchat.get_settings(player_name)
+function mod.get_settings(player_name)
 	if not cache[player_name] then
 		local stored = read_settings(player_name)
 		local settings = {}
@@ -102,7 +104,7 @@ function modernchat.get_settings(player_name)
 				local n = math.max(limit[1], math.min(limit[2], val))
 				settings[k] = (n ~= n or limit[3] and n % 1 ~= 0) and v or n
 			elseif COLOR_SETTINGS[k] ~= nil then
-				settings[k] = modernchat.check_hex_color(k, val, COLOR_SETTINGS[k]) or v
+				settings[k] = mod.check_hex_color(k, val, COLOR_SETTINGS[k]) or v
 			elseif k == "corner" then
 				settings[k] = CORNER_BY_ID[val] and val or v
 			else
@@ -115,12 +117,12 @@ function modernchat.get_settings(player_name)
 end
 
 -- TODO: persist settings for player_name
-function modernchat.save_settings(player_name)
+function mod.save_settings(player_name)
 	local _ = cache[player_name]
 end
 
-function modernchat.reset_settings(player_name, keys)
-	local settings = modernchat.get_settings(player_name)
+function mod.reset_settings(player_name, keys)
+	local settings = mod.get_settings(player_name)
 	if keys then
 		for _, k in ipairs(keys) do
 			if DEFAULT_SETTINGS[k] ~= nil then
@@ -132,10 +134,10 @@ function modernchat.reset_settings(player_name, keys)
 			settings[k] = v
 		end
 	end
-	modernchat.save_settings(player_name)
+	mod.save_settings(player_name)
 	return settings
 end
 
-function modernchat.forget_settings(player_name)
+function mod.forget_settings(player_name)
 	cache[player_name] = nil
 end

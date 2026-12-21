@@ -46,6 +46,7 @@ mod.CORNER_BY_ID = CORNER_BY_ID
 mod.DEFAULT_SETTINGS = DEFAULT_SETTINGS
 
 local cache = {}
+local storage = core.get_mod_storage()
 
 local function check_number(key, label, n)
 	local limit = LIMITS[key]
@@ -85,10 +86,10 @@ function mod.validate_setting(key, label, raw)
 	return raw
 end
 
--- TODO: load persisted settings for player_name
 local function read_settings(player_name)
-	local _ = player_name
-	return {}
+	local raw = storage:get_string("settings:" .. player_name)
+	local stored = raw ~= "" and core.parse_json(raw, nil)
+	return type(stored) == "table" and stored or {}
 end
 
 function mod.get_settings(player_name)
@@ -116,9 +117,24 @@ function mod.get_settings(player_name)
 	return cache[player_name]
 end
 
--- TODO: persist settings for player_name
+-- Only non-default values are stored so later default changes still apply
 function mod.save_settings(player_name)
-	local _ = cache[player_name]
+	local settings = cache[player_name]
+	if not settings then
+		return
+	end
+	local changed = {}
+	for k, v in pairs(settings) do
+		if v ~= DEFAULT_SETTINGS[k] then
+			changed[k] = v
+		end
+	end
+	local key = "settings:" .. player_name
+	if next(changed) then
+		storage:set_string(key, core.write_json(changed))
+	else
+		storage:set_string(key, "")
+	end
 end
 
 function mod.reset_settings(player_name, keys)
